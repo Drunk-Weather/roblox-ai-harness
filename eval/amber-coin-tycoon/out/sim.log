@@ -1,0 +1,27 @@
+PASS  leaderstats.Coins exists for the first player
+PASS  Coins starts at 0
+        t=12 coins=50 spawned=6 payouts=5
+PASS  dropper spawned coins every 2s (>=6 in 12s)
+PASS  50 coins earned in 12s (5 payouts x 10)
+PASS  every payout is exactly +10
+PASS  dropper2 purchase deducted 50 coins
+PASS  dropper2 flipped to Unlocked
+PASS  dropper2 became visible
+PASS  prompt disabled after purchase
+PASS  second prompt trigger does not charge again
+PASS  a live Coin part exists on the plot
+PASS  collector debounce: one coin pays exactly once (+10)
+PASS  non-coin part touching the collector pays nothing
+PASS  PlayerAdded handler built leaderstats for player 2
+PASS  plot stays with the first owner while they are in the server
+        t=40 coins=260 spawned=35
+PASS  two droppers running after purchase (>=12 spawns by t=40)
+PASS  income rate roughly doubled after dropper2
+PASS  CoinHUD built ScreenGui/Panel/CoinsLabel inside PlayerGui
+        HUD text: Coins: 260
+PASS  HUD label matches live coin count
+PASS  plot re-claims to the remaining player on leave
+
+failures=0
+
+luau exit: 0

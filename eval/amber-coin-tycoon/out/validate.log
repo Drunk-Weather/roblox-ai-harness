@@ -1,0 +1,122 @@
+PASS  top-level keys: place_name, instances, scripts, eval_tasks, conventions
+PASS  place_name
+PASS  conventions.schema_version == 2
+        instances: 12
+PASS  tree has Workspace/TycoonPlot
+PASS  tree has Workspace/TycoonPlot/Base
+PASS  tree has Workspace/TycoonPlot/Conveyor
+PASS  tree has Workspace/TycoonPlot/Collector
+PASS  tree has Workspace/TycoonPlot/Dropper
+PASS  tree has Workspace/TycoonPlot/Dropper2
+PASS  tree has Workspace/TycoonPlot/BuyButton_Dropper2
+PASS  tree has Workspace/TycoonPlot/BuyButton_Dropper2/Prompt
+PASS  tree has Workspace/TycoonPlot/SpawnPad
+PASS  SpawnPad is a SpawnLocation
+PASS  Dropper2 exists and is a Part
+PASS  script ServerScriptService/Leaderstats present
+PASS  script ServerScriptService/TycoonCore present
+PASS  script StarterPlayer/StarterPlayerScripts/CoinHUD present
+PASS  script ServerScriptService/BrokenTests/MissingEnd present
+PASS  script ServerScriptService/BrokenTests/WrongService present
+PASS  script ServerScriptService/BrokenTests/NoDebounce present
+PASS  script ServerScriptService/BrokenTests/FakeApi present
+PASS  BrokenTests scripts disabled
+PASS  working scripts enabled
+        [OK] ServerScriptService/Leaderstats: InstancenewFolder
+        [OK] ServerScriptService/TycoonCore: O
+        [OK] StarterPlayer/StarterPlayerScripts/CoinHUD: 5Coins: tostringTextrenderValueGetPropertyChangedSignalConnectbindgamePlayers
+        [ERR] ServerScriptService/BrokenTests/MissingEnd: C:/Users/alexa/Documents/Hermes Cache/amber-coin-tycoon/out/ServerScriptService_BrokenTests_MissingEnd.luau(16,1): Synta
+        [OK] ServerScriptService/BrokenTests/WrongService: wait
+        [OK] ServerScriptService/BrokenTests/NoDebounce: 
+        [OK] ServerScriptService/BrokenTests/FakeApi: gamePlayers
+PASS  MissingEnd fails to parse on purpose
+PASS  ServerScriptService/Leaderstats parses
+PASS  ServerScriptService/TycoonCore parses
+PASS  StarterPlayer/StarterPlayerScripts/CoinHUD parses
+PASS  ServerScriptService/BrokenTests/WrongService parses
+PASS  ServerScriptService/BrokenTests/NoDebounce parses
+PASS  ServerScriptService/BrokenTests/FakeApi parses
+PASS  ServerScriptService/Leaderstats: no deprecated wait(
+PASS  ServerScriptService/Leaderstats: no deprecated spawn(
+PASS  ServerScriptService/Leaderstats: no deprecated delay(
+PASS  ServerScriptService/Leaderstats: no hallucinated FindProperty
+PASS  ServerScriptService/Leaderstats: no hallucinated ScreenDisplay
+PASS  ServerScriptService/Leaderstats: no hallucinated fromPoint
+PASS  ServerScriptService/Leaderstats: no direct game.Players
+PASS  ServerScriptService/TycoonCore: no deprecated wait(
+PASS  ServerScriptService/TycoonCore: no deprecated spawn(
+PASS  ServerScriptService/TycoonCore: no deprecated delay(
+PASS  ServerScriptService/TycoonCore: no hallucinated FindProperty
+PASS  ServerScriptService/TycoonCore: no hallucinated ScreenDisplay
+PASS  ServerScriptService/TycoonCore: no hallucinated fromPoint
+PASS  ServerScriptService/TycoonCore: no direct game.Players
+PASS  StarterPlayer/StarterPlayerScripts/CoinHUD: no deprecated wait(
+PASS  StarterPlayer/StarterPlayerScripts/CoinHUD: no deprecated spawn(
+PASS  StarterPlayer/StarterPlayerScripts/CoinHUD: no deprecated delay(
+PASS  StarterPlayer/StarterPlayerScripts/CoinHUD: no hallucinated FindProperty
+PASS  StarterPlayer/StarterPlayerScripts/CoinHUD: no hallucinated ScreenDisplay
+PASS  StarterPlayer/StarterPlayerScripts/CoinHUD: no hallucinated fromPoint
+PASS  StarterPlayer/StarterPlayerScripts/CoinHUD: no direct game.Players
+
+        rule check: baseline (must be absent) vs reference fix (must be present)
+PASS  eval_1_fix_syntax: reference fix preserves 'local function awardCoins'
+PASS  eval_1_fix_syntax: reference fix preserves 'Players.PlayerAdded:Connect'
+PASS  eval_1_fix_syntax: reference fix preserves 'coins.Value = coins.Value + amount'
+PASS  eval_1_fix_syntax: reference fix parses
+PASS  eval_1_fix_syntax: reference fix differs from the baseline
+PASS  eval_2_fix_debounce: reference fix contains 'GetPlayerFromCharacter'
+PASS  eval_2_fix_debounce: reference fix contains 'debounce'
+PASS  eval_2_fix_debounce: reference fix preserves 'Collector'
+PASS  eval_2_fix_debounce: reference fix preserves 'Touched'
+PASS  eval_2_fix_debounce: reference fix preserves 'Coins'
+PASS  eval_2_fix_debounce: reference fix has no 'GetPlayers()[1]'
+PASS  eval_2_fix_debounce: reference fix parses
+PASS  eval_2_fix_debounce: reference fix differs from the baseline
+PASS  eval_3_fix_fake_api: reference fix contains 'ScreenGui'
+PASS  eval_3_fix_fake_api: reference fix contains 'UDim2.new'
+PASS  eval_3_fix_fake_api: reference fix contains 'leaderstats'
+PASS  eval_3_fix_fake_api: reference fix preserves 'Coins'
+PASS  eval_3_fix_fake_api: reference fix has no 'FindProperty'
+PASS  eval_3_fix_fake_api: reference fix has no 'ScreenDisplay'
+PASS  eval_3_fix_fake_api: reference fix has no 'fromPoint'
+PASS  eval_3_fix_fake_api: reference fix has no 'LocalPlayer'
+PASS  eval_3_fix_fake_api: reference fix parses
+PASS  eval_3_fix_fake_api: reference fix differs from the baseline
+PASS  eval_4_upgrade_tycoon: reference fix contains 'BuyButton_Speed'
+PASS  eval_4_upgrade_tycoon: reference fix contains '100'
+PASS  eval_4_upgrade_tycoon: reference fix preserves 'dropperInterval'
+PASS  eval_4_upgrade_tycoon: reference fix preserves 'getCoinValue'
+PASS  eval_4_upgrade_tycoon: reference fix preserves 'spawnCoin'
+PASS  eval_4_upgrade_tycoon: reference fix parses
+PASS  eval_4_upgrade_tycoon: reference fix differs from the baseline
+PASS  eval_4_upgrade_tycoon: instance target Workspace/TycoonPlot/BuyButton_Speed exists after the reference fix
+PASS  eval_4_upgrade_tycoon: Workspace/TycoonPlot/BuyButton_Speed class is Part
+PASS  eval_4_upgrade_tycoon: instance target Workspace/TycoonPlot/BuyButton_Speed/Prompt exists after the reference fix
+PASS  eval_4_upgrade_tycoon: Workspace/TycoonPlot/BuyButton_Speed/Prompt class is ProximityPrompt
+PASS  eval_5_fix_storage: reference fix contains 'pcall'
+PASS  eval_5_fix_storage: reference fix contains 'UpdateAsync'
+PASS  eval_5_fix_storage: reference fix contains 'task.wait'
+PASS  eval_5_fix_storage: reference fix contains 'game:GetService("Players")'
+PASS  eval_5_fix_storage: reference fix preserves 'DataStoreService'
+PASS  eval_5_fix_storage: reference fix preserves 'PlayerAdded'
+PASS  eval_5_fix_storage: reference fix has no 'game.Players'
+PASS  eval_5_fix_storage: reference fix has no 'SetAsync('
+PASS  eval_5_fix_storage: regex '(?<![\\w.])wait\\s*\\(' matches the buggy baseline (rule is live)
+PASS  eval_5_fix_storage: reference fix matches no /(?<![\w.])wait\s*\(/
+PASS  eval_5_fix_storage: reference fix parses
+PASS  eval_5_fix_storage: reference fix differs from the baseline
+
+PASS  coverage: fixture FakeApi has an eval task
+PASS  coverage: fixture MissingEnd has an eval task
+PASS  coverage: fixture NoDebounce has an eval task
+PASS  coverage: fixture WrongService has an eval task
+PASS  upgrade task present
+PASS  eval_4 button is not pre-placed
+PASS  eval_4 token 100 absent from baseline
+
+        fixture reachability (static):
+PASS  NoDebounce pays a fixed player, never the toucher
+PASS  NoDebounce has no debounce token
+PASS  WrongService carries wait(1) and an unprotected SetAsync
+
+FAILURES: 0

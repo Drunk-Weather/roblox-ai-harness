@@ -741,25 +741,45 @@ local ENUM_MAPS = {
 }
 
 local function applyProperties(inst, props)
-	if type(props) ~= "table" then return end
+	if type(props) ~= "table" then return {} end
+	local skipped = {}
 	for k, v in pairs(props) do
+		local ok = false
 		if type(v) == "table" and #v == 3 then
 			if k == "Color" or k == "BackgroundColor3" or k == "TextColor3" or k == "BorderColor3" then
-				pcall(function() inst[k] = Color3.fromRGB(v[1], v[2], v[3]) end)
+				ok = pcall(function() inst[k] = Color3.fromRGB(v[1], v[2], v[3]) end)
 			else
-				pcall(function() inst[k] = Vector3.new(v[1], v[2], v[3]) end)
+				ok = pcall(function() inst[k] = Vector3.new(v[1], v[2], v[3]) end)
 			end
 		elseif type(v) == "table" and #v == 4 then
-			pcall(function() inst[k] = UDim2.new(v[1], v[2], v[3], v[4]) end)
+			ok = pcall(function() inst[k] = UDim2.new(v[1], v[2], v[3], v[4]) end)
+		elseif type(v) == "table" and (v.R ~= nil or v.r ~= nil) then
+			local r = v.R or v.r or 0
+			local g = v.G or v.g or 0
+			local b = v.B or v.b or 0
+			if r <= 1 and g <= 1 and b <= 1 then
+				ok = pcall(function() inst[k] = Color3.new(r, g, b) end)
+			else
+				ok = pcall(function() inst[k] = Color3.fromRGB(r, g, b) end)
+			end
+		elseif type(v) == "table" and (v.X ~= nil or v.x ~= nil) then
+			local x = v.X or v.x or 0
+			local y = v.Y or v.y or 0
+			local z = v.Z or v.z or 0
+			ok = pcall(function() inst[k] = Vector3.new(x, y, z) end)
 		elseif type(v) == "string" and ENUM_MAPS[k] then
 			local enumItem = ENUM_MAPS[k][v]
 			if enumItem then
-				pcall(function() inst[k] = enumItem end)
+				ok = pcall(function() inst[k] = enumItem end)
 			end
 		else
-			pcall(function() inst[k] = v end)
+			ok = pcall(function() inst[k] = v end)
+		end
+		if not ok then
+			table.insert(skipped, tostring(k))
 		end
 	end
+	return skipped
 end
 
 -- Helper: Compile-only Luau syntax check (never executes) + quick deprecation hints
@@ -884,19 +904,46 @@ local function executeTool(tool, args)
 	elseif tool == "create_instance" then
 		local parent, err = resolveInstance(args.parent)
 		if not parent then return false, err end
-		local inst = Instance.new(tostring(args.class_name or "Part"))
+		local requestedClass = tostring(args.class_name or "Part")
+		local autoShape = nil
+		local lowerCls = string.lower(requestedClass)
+		if lowerCls == "cylinder" then
+			requestedClass = "Part"
+			autoShape = Enum.PartType.Cylinder
+		elseif lowerCls == "ball" or lowerCls == "sphere" then
+			requestedClass = "Part"
+			autoShape = Enum.PartType.Ball
+		elseif lowerCls == "cone" or lowerCls == "pyramid" or lowerCls == "triangleprism" then
+			return false, "Roblox has no '" .. requestedClass .. "' Instance. Use class_name 'WedgePart' or 'Part' (with Shape='Block'/'Cylinder'/'Ball'), or build it with run_luau."
+		end
+		local okNew, instOrErr = pcall(function() return Instance.new(requestedClass) end)
+		if not okNew then
+			return false, "Invalid class_name '" .. requestedClass .. "'. Common classes: Part, WedgePart, Model, Folder, Script, LocalScript, RemoteEvent, ScreenGui, Frame, TextLabel, TextButton, PointLight."
+		end
+		local inst = instOrErr
+		if autoShape then
+			pcall(function() inst.Shape = autoShape end)
+		end
 		inst.Name = tostring(args.name or inst.ClassName)
-		applyProperties(inst, args.properties)
+		local skipped = applyProperties(inst, args.properties)
 		inst.Parent = parent
 		ChangeHistoryService:SetWaypoint("AI Harness: create_instance " .. inst.Name)
-		return true, "Created " .. fullPathOf(inst) .. " [" .. inst.ClassName .. "]"
+		local msg = "Created " .. fullPathOf(inst) .. " [" .. inst.ClassName .. "]"
+		if #skipped > 0 then
+			msg = msg .. " (ignored invalid props: " .. table.concat(skipped, ", ") .. "; use Color=[r,g,b], Size=[x,y,z], Position=[x,y,z], Material='Neon'|'Slate'|'Wood')"
+		end
+		return true, msg
 
 	elseif tool == "set_properties" then
 		local inst, err = resolveInstance(args.path)
 		if not inst then return false, err end
-		applyProperties(inst, args.properties)
+		local skipped = applyProperties(inst, args.properties)
 		ChangeHistoryService:SetWaypoint("AI Harness: set_properties " .. args.path)
-		return true, "Updated properties on " .. fullPathOf(inst)
+		local msg = "Updated properties on " .. fullPathOf(inst)
+		if #skipped > 0 then
+			msg = msg .. " (ignored invalid props: " .. table.concat(skipped, ", ") .. "; use Color=[r,g,b], Size=[x,y,z], Position=[x,y,z], Material='Neon'|'Slate'|'Wood')"
+		end
+		return true, msg
 
 	elseif tool == "delete_instance" then
 		local inst, err = resolveInstance(args.path)

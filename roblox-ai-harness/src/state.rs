@@ -5,6 +5,7 @@ use std::collections::VecDeque;
 use std::env;
 use std::fs;
 use std::path::PathBuf;
+use std::process::Child;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -73,6 +74,7 @@ pub struct InnerState {
     pub tool_waiter: Option<(u64, mpsc::Sender<ToolResult>)>,
     pub active_worker_task: Option<String>,
     pub available_update: Option<(String, String)>,
+    pub server_child: Option<Child>,
 }
 
 pub struct AppState {
@@ -98,8 +100,8 @@ impl AppState {
                 tool_calls_count: 0,
                 last_tool: "-".to_string(),
 
-                model_url: "http://127.0.0.1:11434/api/chat".to_string(),
-                model_name: "lfm3:1.7b".to_string(),
+                model_url: "http://127.0.0.1:8080/v1/chat/completions".to_string(),
+                model_name: "LFM3-1.7B-Q4_K_M".to_string(),
                 last_tps: 0.0,
                 record_jsonl: true,
                 enable_thinking: false,
@@ -115,6 +117,7 @@ impl AppState {
                 tool_waiter: None,
                 active_worker_task: None,
                 available_update: None,
+                server_child: None,
             }),
         });
 

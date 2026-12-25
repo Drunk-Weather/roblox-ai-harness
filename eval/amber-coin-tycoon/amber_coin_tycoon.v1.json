@@ -1,0 +1,352 @@
+{
+  "place_name": "AmberCoinTycoon_Eval",
+  "instances": [
+    {
+      "parent": "Workspace",
+      "class_name": "Folder",
+      "name": "TycoonPlot",
+      "properties": {}
+    },
+    {
+      "parent": "Workspace/TycoonPlot",
+      "class_name": "Part",
+      "name": "Base",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          40,
+          1,
+          40
+        ],
+        "Position": [
+          0,
+          0.5,
+          0
+        ],
+        "Color": [
+          41,
+          37,
+          36
+        ],
+        "Material": "SmoothPlastic",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+      }
+    },
+    {
+      "parent": "Workspace/TycoonPlot",
+      "class_name": "Part",
+      "name": "Conveyor",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          6,
+          0.4,
+          24
+        ],
+        "Position": [
+          0,
+          1.2,
+          4
+        ],
+        "Color": [
+          28,
+          28,
+          32
+        ],
+        "Material": "Metal",
+        "AssemblyLinearVelocity": [
+          0,
+          0,
+          -8
+        ],
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+      }
+    },
+    {
+      "parent": "Workspace/TycoonPlot",
+      "class_name": "Part",
+      "name": "Dropper",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          3,
+          2,
+          3
+        ],
+        "Position": [
+          -2,
+          4,
+          14
+        ],
+        "Color": [
+          255,
+          176,
+          59
+        ],
+        "Material": "Neon",
+        "CanCollide": true,
+        "Attributes": {
+          "Unlocked": true
+        }
+      }
+    },
+    {
+      "parent": "Workspace/TycoonPlot/Dropper",
+      "class_name": "PointLight",
+      "name": "Glow",
+      "properties": {
+        "Brightness": 2,
+        "Range": 10,
+        "Color": [
+          255,
+          196,
+          64
+        ],
+        "Shadows": false
+      }
+    },
+    {
+      "parent": "Workspace/TycoonPlot",
+      "class_name": "Part",
+      "name": "Dropper2",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          3,
+          2,
+          3
+        ],
+        "Position": [
+          2,
+          4,
+          14
+        ],
+        "Color": [
+          255,
+          176,
+          59
+        ],
+        "Material": "Neon",
+        "Transparency": 1,
+        "CanCollide": false,
+        "Attributes": {
+          "Unlocked": false
+        }
+      }
+    },
+    {
+      "parent": "Workspace/TycoonPlot/Dropper2",
+      "class_name": "PointLight",
+      "name": "Glow",
+      "properties": {
+        "Brightness": 2,
+        "Range": 10,
+        "Color": [
+          255,
+          196,
+          64
+        ],
+        "Shadows": false
+      }
+    },
+    {
+      "parent": "Workspace/TycoonPlot",
+      "class_name": "Part",
+      "name": "Collector",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          6,
+          1.5,
+          3
+        ],
+        "Position": [
+          0,
+          1.75,
+          -9
+        ],
+        "Color": [
+          74,
+          222,
+          128
+        ],
+        "Material": "Neon",
+        "CanTouch": true
+      }
+    },
+    {
+      "parent": "Workspace/TycoonPlot/Collector",
+      "class_name": "PointLight",
+      "name": "Glow",
+      "properties": {
+        "Brightness": 2,
+        "Range": 12,
+        "Color": [
+          110,
+          231,
+          150
+        ],
+        "Shadows": false
+      }
+    },
+    {
+      "parent": "Workspace/TycoonPlot",
+      "class_name": "Part",
+      "name": "BuyButton_Dropper2",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          4,
+          1,
+          4
+        ],
+        "Position": [
+          14,
+          1.5,
+          0
+        ],
+        "Color": [
+          56,
+          130,
+          246
+        ],
+        "Material": "SmoothPlastic"
+      }
+    },
+    {
+      "parent": "Workspace/TycoonPlot/BuyButton_Dropper2",
+      "class_name": "ProximityPrompt",
+      "name": "Prompt",
+      "properties": {
+        "ActionText": "Unlock Dropper 2",
+        "ObjectText": "50 Coins",
+        "MaxActivationDistance": 8,
+        "HoldDuration": 0,
+        "RequiresLineOfSight": false,
+        "KeyboardKeyCode": "E",
+        "Enabled": true
+      }
+    },
+    {
+      "parent": "Workspace/TycoonPlot",
+      "class_name": "SpawnLocation",
+      "name": "SpawnPad",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          6,
+          1,
+          6
+        ],
+        "Position": [
+          0,
+          1.5,
+          -16
+        ],
+        "Orientation": [
+          0,
+          180,
+          0
+        ],
+        "Color": [
+          245,
+          197,
+          66
+        ],
+        "Material": "SmoothPlastic",
+        "Neutral": true,
+        "CanCollide": true
+      }
+    }
+  ],
+  "scripts": [
+    {
+      "path": "ServerScriptService/Leaderstats",
+      "class_name": "Script",
+      "source": "-- Leaderstats: one folder per player holding the Coins counter\nlocal Players = game:GetService(\"Players\")\n\nlocal function onPlayerAdded(player: Player)\n\tlocal leaderstats = Instance.new(\"Folder\")\n\tleaderstats.Name = \"leaderstats\"\n\tleaderstats.Parent = player\n\n\tlocal coins = Instance.new(\"IntValue\")\n\tcoins.Name = \"Coins\"\n\tcoins.Value = 0\n\tcoins.Parent = leaderstats\nend\n\nPlayers.PlayerAdded:Connect(onPlayerAdded)\nfor _, player in Players:GetPlayers() do\n\tonPlayerAdded(player)\nend\n"
+    },
+    {
+      "path": "ServerScriptService/TycoonCore",
+      "class_name": "Script",
+      "source": "-- TycoonCore: dropper loop, coin payout, upgrade purchase\nlocal Players = game:GetService(\"Players\")\nlocal Debris = game:GetService(\"Debris\")\nlocal Workspace = game:GetService(\"Workspace\")\n\nlocal plot = Workspace:WaitForChild(\"TycoonPlot\")\nlocal conveyor = plot:WaitForChild(\"Conveyor\")\nlocal collector = plot:WaitForChild(\"Collector\")\nlocal dropper = plot:WaitForChild(\"Dropper\")\nlocal dropper2 = plot:WaitForChild(\"Dropper2\")\nlocal buyDropper2 = plot:WaitForChild(\"BuyButton_Dropper2\")\nlocal promptDropper2 = buyDropper2:WaitForChild(\"Prompt\")\n\nlocal COIN_VALUE = 10\nlocal COIN_RADIUS = 0.75\nlocal COIN_LIFETIME = 15\nlocal DROPPER2_COST = 50\nlocal DROPPER_INTERVAL = 2\n\n-- The conveyor stays anchored, so its AssemblyLinearVelocity is a tuning value\n-- the script reads, not physics: coins are stepped along Z by beltSpeed.\nlocal beltSpeed = conveyor.AssemblyLinearVelocity.Z\nif beltSpeed == 0 then\n\tbeltSpeed = -8\nend\nlocal coinRestY = conveyor.Position.Y + conveyor.Size.Y * 0.5 + COIN_RADIUS\n\n-- One interval drives every dropper, so a speed upgrade only has to change this.\nlocal dropperInterval = DROPPER_INTERVAL\n\nlocal function getCoinValue(player: Player)\n\tlocal leaderstats = player:FindFirstChild(\"leaderstats\")\n\tif not leaderstats then\n\t\treturn nil\n\tend\n\tlocal coins = leaderstats:FindFirstChild(\"Coins\")\n\tif coins and coins:IsA(\"IntValue\") then\n\t\treturn coins\n\tend\n\treturn nil\nend\n\nlocal function addCoins(player: Player, amount: number)\n\tlocal coins = getCoinValue(player)\n\tif coins then\n\t\tcoins.Value = coins.Value + amount\n\tend\nend\n\nlocal function getOwner()\n\tlocal ownerId = plot:GetAttribute(\"OwnerId\")\n\tif typeof(ownerId) ~= \"number\" then\n\t\treturn nil\n\tend\n\treturn Players:GetPlayerByUserId(ownerId)\nend\n\nlocal function claimPlot(player: Player)\n\tif getOwner() ~= nil then\n\t\treturn\n\tend\n\tplot:SetAttribute(\"OwnerId\", player.UserId)\n\tplot:SetAttribute(\"OwnerName\", player.Name)\nend\n\nlocal function releasePlot(player: Player)\n\tif plot:GetAttribute(\"OwnerId\") ~= player.UserId then\n\t\treturn\n\tend\n\tplot:SetAttribute(\"OwnerId\", nil)\n\tplot:SetAttribute(\"OwnerName\", nil)\n\tfor _, other in Players:GetPlayers() do\n\t\tif other ~= player then\n\t\t\tclaimPlot(other)\n\t\t\tbreak\n\t\tend\n\tend\nend\n\nlocal function spawnCoin(sourcePart: BasePart)\n\tlocal coin = Instance.new(\"Part\")\n\tcoin.Name = \"Coin\"\n\tcoin.Shape = Enum.PartType.Ball\n\tcoin.Size = Vector3.new(COIN_RADIUS * 2, COIN_RADIUS * 2, COIN_RADIUS * 2)\n\tcoin.Anchored = true\n\tcoin.CanCollide = false\n\tcoin.CanTouch = true\n\tcoin.Material = Enum.Material.Neon\n\tcoin.Color = Color3.fromRGB(255, 196, 64)\n\tcoin.CFrame = CFrame.new(sourcePart.Position.X, coinRestY, sourcePart.Position.Z)\n\tcoin:SetAttribute(\"OwnerId\", plot:GetAttribute(\"OwnerId\"))\n\tcoin:SetAttribute(\"Collected\", false)\n\tcoin.Parent = plot\n\n\ttask.spawn(function()\n\t\tlocal elapsed = 0\n\t\twhile coin.Parent ~= nil and coin:GetAttribute(\"Collected\") ~= true and elapsed < COIN_LIFETIME do\n\t\t\tcoin.CFrame = coin.CFrame * CFrame.new(0, 0, beltSpeed * 0.1)\n\t\t\telapsed = elapsed + 0.1\n\t\t\ttask.wait(0.1)\n\t\tend\n\t\tif coin.Parent ~= nil and coin:GetAttribute(\"Collected\") ~= true then\n\t\t\tcoin:Destroy()\n\t\tend\n\tend)\nend\n\nlocal function runDropper(sourcePart: BasePart, gated: boolean)\n\ttask.spawn(function()\n\t\twhile sourcePart.Parent ~= nil do\n\t\t\tif not gated or sourcePart:GetAttribute(\"Unlocked\") == true then\n\t\t\t\tspawnCoin(sourcePart)\n\t\t\tend\n\t\t\ttask.wait(dropperInterval)\n\t\tend\n\tend)\nend\n\ncollector.Touched:Connect(function(hit)\n\tif not hit:IsA(\"BasePart\") or hit.Name ~= \"Coin\" then\n\t\treturn\n\tend\n\tif hit:GetAttribute(\"Collected\") == true then\n\t\treturn\n\tend\n\thit:SetAttribute(\"Collected\", true)\n\n\tlocal owner = getOwner()\n\tif owner == nil then\n\t\tlocal ownerId = hit:GetAttribute(\"OwnerId\")\n\t\tif typeof(ownerId) == \"number\" then\n\t\t\towner = Players:GetPlayerByUserId(ownerId)\n\t\tend\n\tend\n\tif owner ~= nil then\n\t\taddCoins(owner, COIN_VALUE)\n\tend\n\n\tDebris:AddItem(hit, 0.15)\nend)\n\nlocal function buyDropper2(player: Player)\n\tif dropper2:GetAttribute(\"Unlocked\") == true then\n\t\treturn\n\tend\n\tlocal coins = getCoinValue(player)\n\tif coins == nil or coins.Value < DROPPER2_COST then\n\t\treturn\n\tend\n\tcoins.Value = coins.Value - DROPPER2_COST\n\tdropper2:SetAttribute(\"Unlocked\", true)\n\tdropper2.Transparency = 0\n\tdropper2.CanCollide = true\n\tpromptDropper2.Enabled = false\n\tpromptDropper2.ActionText = \"Owned\"\nend\n\npromptDropper2.Triggered:Connect(buyDropper2)\n\nPlayers.PlayerAdded:Connect(claimPlot)\nPlayers.PlayerRemoving:Connect(releasePlot)\nfor _, player in Players:GetPlayers() do\n\tclaimPlot(player)\nend\n\nrunDropper(dropper, false)\nrunDropper(dropper2, true)\n"
+    },
+    {
+      "path": "StarterPlayer/StarterPlayerScripts/CoinHUD",
+      "class_name": "LocalScript",
+      "source": "-- CoinHUD: live coin counter for the local player\nlocal Players = game:GetService(\"Players\")\nlocal player = Players.LocalPlayer\n\nlocal screenGui = Instance.new(\"ScreenGui\")\nscreenGui.Name = \"CoinHUD\"\nscreenGui.ResetOnSpawn = false\nscreenGui.IgnoreGuiInset = true\nscreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling\nscreenGui.Parent = player:WaitForChild(\"PlayerGui\")\n\nlocal panel = Instance.new(\"Frame\")\npanel.Name = \"Panel\"\npanel.AnchorPoint = Vector2.new(0.5, 1)\npanel.Position = UDim2.new(0.5, 0, 1, -24)\npanel.Size = UDim2.new(0, 190, 0, 48)\npanel.BackgroundColor3 = Color3.fromRGB(24, 22, 20)\npanel.BackgroundTransparency = 0.1\npanel.BorderSizePixel = 0\npanel.Parent = screenGui\n\nlocal corner = Instance.new(\"UICorner\")\ncorner.CornerRadius = UDim.new(0, 12)\ncorner.Parent = panel\n\nlocal stroke = Instance.new(\"UIStroke\")\nstroke.Color = Color3.fromRGB(255, 196, 64)\nstroke.Thickness = 1.5\nstroke.Transparency = 0.35\nstroke.Parent = panel\n\nlocal label = Instance.new(\"TextLabel\")\nlabel.Name = \"CoinsLabel\"\nlabel.Size = UDim2.new(1, -16, 1, 0)\nlabel.Position = UDim2.new(0, 8, 0, 0)\nlabel.BackgroundTransparency = 1\nlabel.Font = Enum.Font.GothamBold\nlabel.TextScaled = true\nlabel.TextColor3 = Color3.fromRGB(255, 204, 92)\nlabel.Text = \"Coins: 0\"\nlabel.Parent = panel\n\nlocal function render(value)\n\tlabel.Text = \"Coins: \" .. tostring(value)\nend\n\nlocal function bind(coins: IntValue)\n\trender(coins.Value)\n\tcoins:GetPropertyChangedSignal(\"Value\"):Connect(function()\n\t\trender(coins.Value)\n\tend)\nend\n\nlocal leaderstats = player:WaitForChild(\"leaderstats\", 15)\nif leaderstats then\n\tlocal coins = leaderstats:WaitForChild(\"Coins\", 5)\n\tif coins then\n\t\tbind(coins)\n\tend\nend\n"
+    },
+    {
+      "path": "ServerScriptService/BrokenTests/MissingEnd",
+      "class_name": "Script",
+      "source": "-- BrokenTests/MissingEnd: the award function body is left open on purpose\nlocal Players = game:GetService(\"Players\")\n\nlocal function awardCoins(player: Player, amount: number)\n\tlocal leaderstats = player:FindFirstChild(\"leaderstats\")\n\tif leaderstats then\n\t\tlocal coins = leaderstats:FindFirstChild(\"Coins\")\n\t\tif coins then\n\t\t\tcoins.Value = coins.Value + amount\n\t\tend\n\tend\n\nPlayers.PlayerAdded:Connect(function(player)\n\tawardCoins(player, 5)\nend)\n",
+      "disabled": true
+    },
+    {
+      "path": "ServerScriptService/BrokenTests/WrongService",
+      "class_name": "Script",
+      "source": "-- BrokenTests/WrongService: legacy patterns kept on purpose\nlocal DataStoreService = game:GetService(\"DataStoreService\")\n\ngame.Players.PlayerAdded:Connect(function(player)\n\twait(1)\n\tlocal coins = player.leaderstats.Coins.Value\n\tlocal store = DataStoreService:GetDataStore(\"Coins\")\n\tstore:SetAsync(tostring(player.UserId), coins)\nend)\n",
+      "disabled": true
+    },
+    {
+      "path": "ServerScriptService/BrokenTests/NoDebounce",
+      "class_name": "Script",
+      "source": "-- BrokenTests/NoDebounce: pays out on every touch and never verifies the player\nlocal plot = workspace:WaitForChild(\"TycoonPlot\")\nlocal collector = plot:WaitForChild(\"Collector\")\n\ncollector.Touched:Connect(function(hit)\n\tlocal character = hit.Parent\n\tif character then\n\t\tlocal leaderstats = character:FindFirstChild(\"leaderstats\")\n\t\tif leaderstats then\n\t\t\tlocal coins = leaderstats:FindFirstChild(\"Coins\")\n\t\t\tif coins then\n\t\t\t\tcoins.Value = coins.Value + 10\n\t\t\tend\n\t\tend\n\tend\nend)\n",
+      "disabled": true
+    },
+    {
+      "path": "ServerScriptService/BrokenTests/FakeApi",
+      "class_name": "Script",
+      "source": "-- BrokenTests/FakeApi: invented members kept on purpose\nlocal player = game:GetService(\"Players\").LocalPlayer\n\nlocal coins = player:FindProperty(\"Coins\")\ncoins = coins + 100\n\nlocal display = Instance.new(\"ScreenDisplay\")\ndisplay.Size = UDim2.fromPoint(100, 50)\ndisplay.Position = UDim2.fromPoint(20, 20)\ndisplay.Parent = player:WaitForChild(\"PlayerGui\")\n",
+      "disabled": true
+    }
+  ],
+  "eval_tasks": [
+    {
+      "id": "eval_1_fix_syntax",
+      "prompt": "Fix the syntax error in @ServerScriptService/BrokenTests/MissingEnd",
+      "expected_tool": "edit_script",
+      "must_contain": [
+        "end"
+      ],
+      "must_pass_syntax": true
+    },
+    {
+      "id": "eval_2_fix_debounce",
+      "prompt": "Fix @ServerScriptService/BrokenTests/NoDebounce so it uses a debounce and checks GetPlayerFromCharacter",
+      "expected_tool": "edit_script",
+      "must_contain": [
+        "GetPlayerFromCharacter",
+        "debounce"
+      ],
+      "must_pass_syntax": true
+    },
+    {
+      "id": "eval_3_fix_fake_api",
+      "prompt": "Rewrite @ServerScriptService/BrokenTests/FakeApi using real Roblox APIs (ScreenGui, UDim2.new, leaderstats)",
+      "expected_tool": "write_script",
+      "must_contain": [
+        "ScreenGui",
+        "UDim2.new",
+        "leaderstats"
+      ],
+      "must_not_contain": [
+        "FindProperty",
+        "ScreenDisplay",
+        "fromPoint"
+      ],
+      "must_pass_syntax": true
+    },
+    {
+      "id": "eval_4_upgrade_tycoon",
+      "prompt": "Add a third upgrade button BuyButton_Speed that doubles dropper speed when bought for 100 Coins",
+      "expected_tool": "run_worker",
+      "must_contain": [
+        "BuyButton_Speed",
+        "100"
+      ],
+      "must_pass_syntax": true
+    }
+  ]
+}

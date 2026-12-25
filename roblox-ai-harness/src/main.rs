@@ -1,7 +1,9 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod agent;
+mod api_help;
 mod bridge;
+mod server;
 mod state;
 mod tray;
 mod ui;
@@ -25,6 +27,7 @@ fn main() -> eframe::Result<()> {
 
     let state = AppState::new();
     bridge::start_bridge_server(Arc::clone(&state));
+    server::start_builtin_server_async(Arc::clone(&state));
     updater::start_update_checker(Arc::clone(&state));
 
     let options = eframe::NativeOptions {
@@ -36,9 +39,11 @@ fn main() -> eframe::Result<()> {
     };
 
     let state_ui = Arc::clone(&state);
-    eframe::run_native(
+    let res = eframe::run_native(
         "Roblox AI Harness",
         options,
         Box::new(move |cc| Ok(Box::new(HarnessApp::new(cc, state_ui)))),
-    )
+    );
+    server::stop_server(&state);
+    res
 }

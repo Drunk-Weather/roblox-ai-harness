@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod agent;
+mod api_help;
 mod bridge;
 mod model_dl;
 mod state;

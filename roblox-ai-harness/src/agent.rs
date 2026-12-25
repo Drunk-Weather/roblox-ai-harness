@@ -1,3 +1,4 @@
+use crate::api_help;
 use crate::state::{AppState, LogLevel};
 use serde_json::{json, Value};
 use std::env;
@@ -6,7 +7,7 @@ use std::io::Write;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-const MAIN_SYSTEM_PROMPT: &str = "You are a concise Roblox Studio AI planner connected to the user's open place. Answer questions and inspect the game using read-only tools. Whenever the user wants to create, edit, delete, or run Luau code, delegate the full task to `run_worker` with a clear task description and relevant context. Briefly report the worker's result back to the user.";
+const MAIN_SYSTEM_PROMPT: &str = "You are a concise Roblox Studio AI planner connected to the user's open place. Answer questions and inspect the game using read-only tools. Whenever the user wants to create, edit, delete, or run Luau code, call `run_worker` directly without redundant searches. Briefly report the worker's result back to the user.";
 
 const WORKER_SYSTEM_PROMPT: &str = "You are a focused Roblox Studio builder worker running in a temporary context. Inspect as needed, execute the assigned task using the 13 Studio tools with minimal clean Luau, verify your changes, and finish with a short 2-4 line summary of exact paths created/edited and any errors.";
 
@@ -87,6 +88,19 @@ fn read_only_tool_schemas() -> Vec<Value> {
                     "type": "object",
                     "properties": {
                         "limit": { "type": "integer", "description": "Number of recent lines (default 30)." }
+                    }
+                }
+            }
+        }),
+        json!({
+            "type": "function",
+            "function": {
+                "name": "api_help",
+                "description": "Instant offline Roblox Luau API quick-reference (e.g. leaderstats, DataStoreService, TweenService, RemoteEvent, ScreenGui, task). Pass empty query to list topics.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "query": { "type": "string", "description": "API/service name or keyword." }
                     }
                 }
             }
@@ -417,8 +431,9 @@ fn run_main_loop(state: &Arc<AppState>) {
     let tools = main_tool_schemas();
     let mut messages = vec![json!({ "role": "system", "content": MAIN_SYSTEM_PROMPT })];
     messages.extend(history);
+    let mut last_call_sig: Option<String> = None;
 
-    for _step in 0..6 {
+    for _step in 0..16 {
         let (msg_obj, content) = match call_model(
             state,
             &model_url,
@@ -444,7 +459,11 @@ fn run_main_loop(state: &Arc<AppState>) {
         if !native_calls.is_empty() {
             messages.push(msg_obj.clone());
             for (call_id, tool_name, tool_args) in native_calls {
-                let tool_out = if tool_name == "run_worker" {
+                let sig = format!("{tool_name}:{}", tool_args);
+                let tool_out = if last_call_sig.as_deref() == Some(sig.as_str()) {
+                    format!("DUPLICATE CALL: You already called {tool_name} with those exact arguments. Proceed to the next step, call run_worker, or give your final answer.")
+                } else if tool_name == "run_worker" {
+                    last_call_sig = Some(sig);
                     let task = tool_args
                         .get("task")
                         .and_then(|v| v.as_str())
@@ -464,7 +483,13 @@ fn run_main_loop(state: &Arc<AppState>) {
                         enable_thinking,
                         record_jsonl,
                     )
+                } else if tool_name == "api_help" {
+                    last_call_sig = Some(sig);
+                    let q = tool_args.get("query").and_then(|v| v.as_str()).unwrap_or("");
+                    state.push_chat("tool", format!("[API] {q}"));
+                    api_help::lookup(q)
                 } else {
+                    last_call_sig = Some(sig);
                     state.push_chat("tool", format!("[TOOL] {tool_name}"));
                     match state.dispatch_tool(&tool_name, tool_args, Duration::from_secs(15)) {
                         Ok(res) if res.ok => res.result,
@@ -528,7 +553,7 @@ fn run_main_loop(state: &Arc<AppState>) {
         return;
     }
 
-    state.push_chat("assistant", "Reached max main-thread steps (6).");
+    state.push_chat("assistant", "Reached max main-thread steps (16).");
 }
 
 fn run_worker_session(
@@ -561,8 +586,9 @@ fn run_worker_session(
 
     let mut tools_used: usize = 0;
     let mut final_summary = String::new();
+    let mut last_call_sig: Option<String> = None;
 
-    for _step in 0..12 {
+    for _step in 0..20 {
         let (msg_obj, content) = match call_model(
             state,
             model_url,
@@ -583,11 +609,21 @@ fn run_worker_session(
             worker_messages.push(msg_obj.clone());
             for (call_id, tool_name, tool_args) in native_calls {
                 tools_used += 1;
+                let sig = format!("{tool_name}:{}", tool_args);
                 state.push_chat("tool", format!("[TOOL] {tool_name}"));
-                let tool_out = match state.dispatch_tool(&tool_name, tool_args, Duration::from_secs(15)) {
-                    Ok(res) if res.ok => res.result,
-                    Ok(res) => format!("ERROR: {}", res.error),
-                    Err(e) => format!("ERROR: {e}"),
+                let tool_out = if last_call_sig.as_deref() == Some(sig.as_str()) {
+                    format!("DUPLICATE CALL: You already called {tool_name} with those exact arguments. Move to the next step or finish with a short summary.")
+                } else if tool_name == "api_help" {
+                    last_call_sig = Some(sig);
+                    let q = tool_args.get("query").and_then(|v| v.as_str()).unwrap_or("");
+                    api_help::lookup(q)
+                } else {
+                    last_call_sig = Some(sig);
+                    match state.dispatch_tool(&tool_name, tool_args, Duration::from_secs(15)) {
+                        Ok(res) if res.ok => res.result,
+                        Ok(res) => format!("ERROR: {}", res.error),
+                        Err(e) => format!("ERROR: {e}"),
+                    }
                 };
                 worker_messages.push(json!({
                     "role": "tool",

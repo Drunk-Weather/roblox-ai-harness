@@ -1,3 +1,4 @@
+use crate::api_help;
 use crate::state::DebugState;
 use crate::telemetry::{StepMetric, ToolCallMetric};
 use chrono::Local;
@@ -17,6 +18,7 @@ fn read_only_tool_schemas() -> Vec<Value> {
         json!({ "type": "function", "function": { "name": "get_properties", "description": "Read properties of an Instance.", "parameters": { "type": "object", "properties": { "path": { "type": "string" } }, "required": ["path"] } } }),
         json!({ "type": "function", "function": { "name": "get_selection", "description": "List selected Instances.", "parameters": { "type": "object", "properties": {} } } }),
         json!({ "type": "function", "function": { "name": "get_console_output", "description": "Read recent Studio console messages.", "parameters": { "type": "object", "properties": { "limit": { "type": "integer" } } } } }),
+        json!({ "type": "function", "function": { "name": "api_help", "description": "Instant offline Roblox Luau API quick-reference.", "parameters": { "type": "object", "properties": { "query": { "type": "string" } } } } }),
     ]
 }
 
@@ -277,7 +279,7 @@ fn run_main_loop(state: &Arc<DebugState>) {
     messages.extend(history);
     let mut last_call_sig: Option<String> = None;
 
-    for _step in 0..6 {
+    for _step in 0..16 {
         let (msg_obj, content, mut metric) = match call_model_with_metrics(
             state,
             "main",
@@ -315,6 +317,10 @@ fn run_main_loop(state: &Arc<DebugState>) {
                     let ctx = tool_args.get("context").and_then(|v| v.as_str()).unwrap_or("").to_string();
                     let s = run_worker(state, &task, &ctx, &model_url, &model_name, enable_thinking);
                     (true, s, String::new())
+                } else if tool_name == "api_help" {
+                    last_call_sig = Some(sig);
+                    let q = tool_args.get("query").and_then(|v| v.as_str()).unwrap_or("");
+                    (true, api_help::lookup(q), String::new())
                 } else {
                     last_call_sig = Some(sig);
                     match state.dispatch_tool(&tool_name, tool_args, Duration::from_secs(15)) {
@@ -351,7 +357,7 @@ fn run_main_loop(state: &Arc<DebugState>) {
         return;
     }
 
-    state.push_chat("assistant", "Reached max main-thread steps (6).", None);
+    state.push_chat("assistant", "Reached max main-thread steps (16).", None);
 }
 
 fn run_worker(
@@ -381,7 +387,7 @@ fn run_worker(
     let mut final_summary = String::new();
     let mut last_call_sig: Option<String> = None;
 
-    for _step in 0..12 {
+    for _step in 0..20 {
         let (msg_obj, content, mut metric) = match call_model_with_metrics(
             state,
             "worker",
@@ -413,6 +419,10 @@ fn run_worker(
                             "DUPLICATE CALL: You already called {tool_name} with the same arguments. Move to the next step or finish with a short summary."
                         ),
                     )
+                } else if tool_name == "api_help" {
+                    last_call_sig = Some(sig);
+                    let q = tool_args.get("query").and_then(|v| v.as_str()).unwrap_or("");
+                    (true, api_help::lookup(q), String::new())
                 } else {
                     last_call_sig = Some(sig);
                     match state.dispatch_tool(&tool_name, tool_args, Duration::from_secs(15)) {

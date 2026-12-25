@@ -1,0 +1,39 @@
+--- eval_2_baseline (exit 0)
+PASS  NoDebounce: three touches pay the first player 30 (no debounce)
+PASS  NoDebounce: player 2's touch pays player 1, not player 2
+PASS  NoDebounce: player 1 got paid for player 2's touch
+PASS  NoDebounce: a Coin part also pays
+failures=0
+
+--- eval_2_fix (exit 0)
+PASS  fix: two leg touches in one burst pay player 1 exactly +10
+PASS  fix: player 2's touch pays player 2
+PASS  fix: player 1 is not paid for player 2's touch
+PASS  fix: a Coin part pays nobody
+PASS  fix: pays again once the debounce window closes
+failures=0
+
+--- eval_3_fix (exit 0)
+PASS  fix: ScreenGui exists under PlayerGui
+PASS  fix: TextLabel created
+PASS  fix: label shows the leaderstats value
+failures=0
+
+--- eval_4_fix (exit 0)
+PASS  fix: 99 coins is not enough, nothing is deducted
+PASS  fix: prompt stays enabled when the purchase fails
+PASS  fix: 100 coins deducted
+PASS  fix: prompt disabled after purchase
+        spawns in 4s after purchase: 3, next 4s: 4
+PASS  fix: doubled interval spawns ~4 coins per 4s instead of 2
+PASS  fix: rate stays doubled
+PASS  fix: second trigger charges nothing
+failures=0
+
+--- eval_5_fix (exit 0)
+PASS  fix: one DataStore write after PlayerAdded
+PASS  fix: the stored value is the player's coins
+PASS  fix: a throwing DataStore is caught and warned about, not raised
+failures=0
+
+FAILED RUNS: []
