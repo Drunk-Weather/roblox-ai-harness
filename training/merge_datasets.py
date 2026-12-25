@@ -148,6 +148,7 @@ def load_file(path: Path, source: str, try_repair: bool = False) -> tuple[list[d
 def main():
     sources = [
         (HERE / "roblox_harness_v1.jsonl", "seed_v1", False),
+        (HERE / "procedural_3d_examples.jsonl", "verified_3d", False),
         (HERE / "New" / "roblox_harness_sft_25.jsonl", "sft_25", False),
         (HERE / "New" / "GPT6.3astra.jsonl", "gpt6_3_astra", True),
         (HERE / "luau_corpus_workers.jsonl", "roblox_luau_corpus", False),
