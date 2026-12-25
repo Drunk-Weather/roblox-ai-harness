@@ -145,26 +145,39 @@ fn run_setup(state: &Arc<DebugState>) -> Result<String, String> {
         .try_clone()
         .map_err(|e| format!("Clone server log failed: {e}"))?;
 
+    let mut args = vec![
+        "-m".to_string(),
+        mdl_path.to_string_lossy().to_string(),
+        "-fa".to_string(),
+        "on".to_string(),
+        "--host".to_string(),
+        "127.0.0.1".to_string(),
+        "--port".to_string(),
+        SERVER_PORT.to_string(),
+        "-ngl".to_string(),
+        "99".to_string(),
+        "-c".to_string(),
+        "32768".to_string(),
+        "-ctk".to_string(),
+        "q8_0".to_string(),
+        "-ctv".to_string(),
+        "q8_0".to_string(),
+        "--jinja".to_string(),
+    ];
+
+    let lora_opt = find_lora_adapter(&models_dir());
+    let lora_tag = if let Some(lora_path) = &lora_opt {
+        let name = lora_path.file_name().unwrap_or_default().to_string_lossy().to_string();
+        append_app_log(&format!("Auto-detected LoRA adapter: {}", lora_path.display()));
+        args.push("--lora".to_string());
+        args.push(lora_path.to_string_lossy().to_string());
+        format!(" + LoRA {name}")
+    } else {
+        String::new()
+    };
+
     let mut cmd = Command::new(&exe_path);
-    cmd.args([
-        "-m",
-        &mdl_path.to_string_lossy(),
-        "-fa",
-        "on",
-        "--host",
-        "127.0.0.1",
-        "--port",
-        &SERVER_PORT.to_string(),
-        "-ngl",
-        "99",
-        "-c",
-        "32768",
-        "-ctk",
-        "q8_0",
-        "-ctv",
-        "q8_0",
-        "--jinja",
-    ])
+    cmd.args(&args)
     .current_dir(exe_path.parent().unwrap_or(&srv_dir))
     .stdout(Stdio::from(stdout))
     .stderr(Stdio::from(stderr));
@@ -185,7 +198,7 @@ fn run_setup(state: &Arc<DebugState>) -> Result<String, String> {
     let start = Instant::now();
     while start.elapsed() < Duration::from_secs(90) {
         if is_server_healthy() {
-            return Ok(format!("Ready: {DEFAULT_GGUF_FILENAME} ({backend_name})"));
+            return Ok(format!("Ready: {DEFAULT_GGUF_FILENAME}{lora_tag} ({backend_name})"));
         }
         // Bail early if child exited
         let exited = {
@@ -263,6 +276,31 @@ fn resolve_latest_vulkan_zip_url() -> Option<String> {
         }
     }
     None
+}
+
+fn find_lora_adapter(dir: &Path) -> Option<PathBuf> {
+    let mut matches: Vec<(std::time::SystemTime, PathBuf)> = Vec::new();
+    if let Ok(entries) = fs::read_dir(dir) {
+        for entry in entries.flatten() {
+            let p = entry.path();
+            if p.is_file() {
+                let name = p
+                    .file_name()
+                    .and_then(|s| s.to_str())
+                    .unwrap_or("")
+                    .to_lowercase();
+                if name.ends_with(".gguf") && name.contains("lora") {
+                    let mtime = entry
+                        .metadata()
+                        .and_then(|m| m.modified())
+                        .unwrap_or(std::time::UNIX_EPOCH);
+                    matches.push((mtime, p));
+                }
+            }
+        }
+    }
+    matches.sort_by(|a, b| b.0.cmp(&a.0));
+    matches.into_iter().next().map(|(_, p)| p)
 }
 
 fn find_llama_server(dir: &Path) -> Option<PathBuf> {
