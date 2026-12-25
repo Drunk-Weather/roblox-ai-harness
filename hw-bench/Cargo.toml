@@ -1,0 +1,17 @@
+[package]
+name = "hw-bench"
+version = "0.1.0"
+edition = "2021"
+description = "Portable GPU/CPU/RAM hardware compute benchmark for sizing small AI models (Roblox Studio harness)"
+
+[dependencies]
+wgpu = "24"
+pollster = "0.4"
+bytemuck = { version = "1", features = ["derive"] }
+rayon = "1.10"
+sysinfo = "0.33"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

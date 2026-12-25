@@ -1,0 +1,10 @@
+target/
+*.exe
+*.part
+*.zip
+*.gguf
+debug-logs/
+trajectories/
+1050sessions/
+hw-bench-report*.txt
+__pycache__/
